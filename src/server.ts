@@ -1,31 +1,20 @@
-import express from "express";
-import dotenv from "dotenv";
-import testRoutes from "./routes/test.route";
-import healthzRoutes from "./healthz";
-
-dotenv.config();
-
-const app = express();
-
-app.use(express.json());
+import app from "./app";
+import { pool } from "./database/db";
 
 const APP_PORT = process.env.APP_PORT || 3000;
 
-app.get("/", (req, res) => {
-  res.json({
-    message: "API is running!",
-  });
-});
+async function bootstrap() {
+  try {
+    await pool.query("SELECT 1");
+    console.log("PostgreSQL connected successfully");
 
-app.listen(APP_PORT, () => {
-  console.log(`Server running on port ${APP_PORT}`);
-});
+    app.listen(APP_PORT, () => {
+      console.log(`App running on port ${APP_PORT}`);
+    });
+  } catch (error) {
+    console.error("Database connection failed:", error);
+    process.exit(1);
+  }
+}
 
-app.use("/test", testRoutes);
-app.use("/healthz", healthzRoutes);
-
-app.use((req, res) => {
-  res.status(404).json({
-    error: "Not Found",
-  });
-});
+bootstrap();
