@@ -1,15 +1,15 @@
 import app from "./app";
 import { pool } from "./database/db";
 
-const APP_PORT = process.env.APP_PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
 async function bootstrap() {
   try {
     await pool.query("SELECT 1");
     console.log("PostgreSQL connected successfully");
 
-    app.listen(APP_PORT, () => {
-      console.log(`App running on port ${APP_PORT}`);
+    app.listen(PORT, () => {
+      console.log(`App running on port ${PORT}`);
     });
   } catch (error) {
     console.error("Database connection failed:", error);
