@@ -19,7 +19,7 @@ create index if not exists login_codes_email_created_idx
 create table if not exists memes (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users (id) on delete cascade,
-  image bytea not null,
+  storage_key text not null,
   mime_type text not null,
   width int not null,
   height int not null,
@@ -27,3 +27,7 @@ create table if not exists memes (
 );
 create index if not exists memes_created_idx
   on memes (created_at desc, id desc);
+
+alter table memes drop column if exists image;
+alter table memes add column if not exists storage_key text;
+alter table memes alter column storage_key set not null;

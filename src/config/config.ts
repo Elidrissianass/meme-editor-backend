@@ -20,4 +20,11 @@ export const config = {
     user: required("POSTGRES_USER"),
     password: required("POSTGRES_PASSWORD"),
   },
+  bucket: {
+    endpoint: required("ENDPOINT"),
+    region: process.env.REGION ?? "auto",
+    name: required("BUCKET"),
+    accessKeyId: required("ACCESS_KEY_ID"),
+    secretAccessKey: required("SECRET_ACCESS_KEY"),
+  },
 };

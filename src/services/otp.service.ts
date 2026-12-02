@@ -29,7 +29,6 @@ export async function requestCode(email: string) {
     );
   }
 
-  // randomInt uses a secure random source (not Math.random).
   const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
   await pool.query(
     `insert into login_codes (email, code_hash, expires_at)
@@ -57,7 +56,6 @@ type CodeRow = {
 };
 
 export async function verifyCode(email: string, code: string) {
-  // Only the latest code counts. Older codes are dead.
   const { rows } = await pool.query<CodeRow>(
     `select id, code_hash, failed_attempts,
             (consumed_at is null and expires_at > now()) as usable
@@ -77,7 +75,6 @@ export async function verifyCode(email: string, code: string) {
   if (!row || !row.usable || row.failed_attempts >= MAX_FAILED_ATTEMPTS)
     throw invalid;
 
-  // Constant-time compare: response time doesn't leak how close the guess was.
   const expected = Buffer.from(row.code_hash, "hex");
   const actual = Buffer.from(hashCode(email, code), "hex");
   if (!timingSafeEqual(expected, actual)) {
